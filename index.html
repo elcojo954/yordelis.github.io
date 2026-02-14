@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carta de Amor para Ti</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Georgia', serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f9c5d1, #c2e9fb);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Corazones de fondo fijos */
+        .hearts-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .heart-bg {
+            position: absolute;
+            color: rgba(255, 107, 139, 0.15);
+            font-size: 24px;
+            opacity: 0.7;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            z-index: 1;
+        }
+        
+        .envelope {
+            width: 320px;
+            height: 220px;
+            background: #ff6b8b;
+            position: relative;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s;
+        }
+        
+        .envelope:hover {
+            transform: scale(1.05);
+        }
+        
+        .envelope:before, .envelope:after {
+            content: '';
+            position: absolute;
+            background: #ff4d6d;
+            width: 50%;
+            height: 100%;
+            border-radius: 10px;
+            z-index: 2;
+        }
+        
+        .envelope:before {
+            left: 0;
+            transform: skewY(45deg);
+            transform-origin: 0 100%;
+        }
+        
+        .envelope:after {
+            right: 0;
+            transform: skewY(-45deg);
+            transform-origin: 100% 100%;
+        }
+        
+        .envelope-front {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #ff4d6d;
+            border-radius: 10px;
+            z-index: 3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .envelope-front i {
+            font-size: 50px;
+            margin-bottom: 15px;
+            animation: heartbeat 1.5s infinite;
+        }
+        
+        .envelope-front h2 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+        
+        .envelope-front p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .letter {
+            background-color: #fff9fb;
+            width: 90%;
+            max-width: 600px;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            display: none;
+            position: relative;
+            border: 2px solid #ffccd5;
+            line-height: 1.6;
+            transform: translateY(50px);
+            opacity: 0;
+            transition: all 0.8s ease;
+        }
+        
+        .letter.show {
+            display: block;
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .letter-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px dashed #ffccd5;
+        }
+        
+        .letter-header h1 {
+            color: #ff4d6d;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .letter-header p {
+            color: #666;
+            font-style: italic;
+        }
+        
+        .letter-content {
+            font-size: 18px;
+            color: #444;
+            text-align: justify;
+            margin-bottom: 30px;
+        }
+        
+        .letter-signature {
+            text-align: right;
+            font-style: italic;
+            font-size: 20px;
+            color: #ff4d6d;
+            margin-top: 20px;
+        }
+        
+        .heart-decoration {
+            position: absolute;
+            color: #ffccd5;
+            font-size: 24px;
+        }
+        
+        .question-section {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            display: none;
+            width: 90%;
+            max-width: 600px;
+            margin-top: 20px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .question-section.show {
+            display: block;
+            animation: fadeIn 1s;
+        }
+        
+        .question-section h2 {
+            color: #ff4d6d;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 15px 40px;
+            font-size: 20px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .btn-yes {
+            background-color: #4CAF50;
+            color: white;
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+        
+        .btn-yes:hover {
+            background-color: #3d8b40;
+            transform: scale(1.05);
+        }
+        
+        .btn-no {
+            background-color: #ff4d6d;
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 77, 109, 0.3);
+            position: relative;
+        }
+        
+        .btn-no:hover {
+            background-color: #e0445f;
+        }
+        
+        .response {
+            margin-top: 40px;
+            padding: 30px;
+            background: rgba(255, 204, 213, 0.95);
+            border-radius: 15px;
+            display: none;
+            animation: fadeIn 1s;
+            width: 90%;
+            max-width: 600px;
+            backdrop-filter: blur(5px);
+        }
+        
+        .response.show {
+            display: block;
+        }
+        
+        .response h2 {
+            color: #ff4d6d;
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+        
+        .response p {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .response-hearts {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .response-heart {
+            color: #ff4d6d;
+            font-size: 30px;
+            opacity: 0.8;
+        }
+        
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .instructions {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            margin-top: 10px;
+        }
+        
+        @media (max-width: 600px) {
+            .envelope {
+                width: 280px;
+                height: 190px;
+            }
+            
+            .letter {
+                padding: 25px;
+            }
+            
+            .letter-header h1 {
+                font-size: 26px;
+            }
+            
+            .letter-content {
+                font-size: 16px;
+            }
+            
+            .question-section h2 {
+                font-size: 24px;
+            }
+            
+            .buttons {
+                gap: 15px;
+            }
+            
+            .btn {
+                padding: 12px 30px;
+                font-size: 18px;
+            }
+            
+            .heart-bg {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Corazones de fondo fijos -->
+    <div class="hearts-background" id="heartsBackground"></div>
+    
+    <div class="container">
+        <div class="envelope" id="envelope">
+            <div class="envelope-front">
+                <i class="fas fa-heart"></i>
+                <h2>Una carta para ti</h2>
+                <p>Haz clic para abrir</p>
+            </div>
+        </div>
+        
+        <div class="letter" id="letter">
+            <div class="heart-decoration" style="top: 10px; left: 15px;">❤️</div>
+            <div class="heart-decoration" style="top: 10px; right: 15px;">❤️</div>
+            <div class="letter-header">
+                <h1>Para la persona más especial</h1>
+                <p>De Eudy para Yordelis</p>
+            </div>
+            <div class="letter-content">
+                
+                <p>Mira, Yordelis, no sé en qué punto dejaste de ser solo mi amiga para volverte alguien tan importante para mí, De verdad que no. Quizá fue en medio de cualquier relajo, en una conversación larga o en esos momentos sencillos que de repente empezaron a pesar más de lo normal. Lo que sí sé es que algo cambió.</p>
+                <p>Contigo estoy en paz, puedo ser yo sin preocupaciones ni nada. Me gusta tu forma de ser, tu manera de pensar, cómo hablas… hasta lo más pequeño de ti me gusta. Me gusta saber que estas ahi, que seas parte de mi día a día. porque lo que siento es real y viene de verdad.</p>
+                <p>No te escribo esto para ponerte presión, Yordelis, ni para que todo cambie de la noche a la mañana, porque lo que tenemos lo valoro mucho. Pero ya no quería decirtelo, Me gustas. Me importas más de lo crees, y sentía que debías saberlo.</p>
+                <p>Pase lo que pase, para mí siempre vas a ser alguien especial. Solo quería ser sincero contigo.</p>
+            </div>
+            <div class="letter-signature">
+                <p>Con todo mi amor,</p>
+                <p><strong>La persona que te adora</strong></p>
+            </div>
+            <div class="heart-decoration" style="bottom: 10px; left: 15px;">❤️</div>
+            <div class="heart-decoration" style="bottom: 10px; right: 15px;">❤️</div>
+        </div>
+        
+        <div class="question-section" id="questionSection">
+            <h2>¿Quieres ser mi novia?</h2>
+            <p>Esta pregunta viene directo desde lo más profundo de mi corazón</p>
+            <div class="buttons">
+                <button class="btn btn-yes" id="btnYes">¡Sí, por supuesto!</button>
+                <button class="btn btn-no" id="btnNo">No</button>
+            </div>
+            <p class="instructions" id="instructions"></p>
+        </div>
+        
+        <div class="response" id="responseYes">
+            <h2>¡Me has hecho la persona más feliz! ❤️</h2>
+            <p>No tienes idea de lo feliz que me haces con tu respuesta. Prometo hacer todo lo posible para que cada día a mi lado sea especial.</p>
+            <p>Quiero compartir contigo risas, sueños, aventuras y construir algo hermoso juntos.</p>
+            <p>¡Eres la mejor decisión que he tomado en mi vida!</p>
+            <div class="response-hearts">
+                <div class="response-heart">❤️</div>
+                <div class="response-heart">💖</div>
+                <div class="response-heart">🥰</div>
+                <div class="response-heart">😍</div>
+                <div class="response-heart">❤️</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const envelope = document.getElementById('envelope');
+            const letter = document.getElementById('letter');
+            const questionSection = document.getElementById('questionSection');
+            const btnYes = document.getElementById('btnYes');
+            const btnNo = document.getElementById('btnNo');
+            const responseYes = document.getElementById('responseYes');
+            const instructions = document.getElementById('instructions');
+            const heartsBackground = document.getElementById('heartsBackground');
+            
+            // Crear corazones de fondo fijos
+            createBackgroundHearts();
+            
+            // Abrir la carta al hacer clic en el sobre
+            envelope.addEventListener('click', function() {
+                envelope.style.display = 'none';
+                letter.classList.add('show');
+                
+                // Mostrar la pregunta después de 5 segundos
+                setTimeout(function() {
+                    questionSection.classList.add('show');
+                }, 5000);
+            });
+            
+            // Cuando dice que SÍ
+            btnYes.addEventListener('click', function() {
+                questionSection.classList.remove('show');
+                letter.classList.remove('show');
+                responseYes.classList.add('show');
+                
+                // Añadir algunos corazones fijos adicionales en el fondo
+                addExtraHearts();
+            });
+            
+            // Cuando dice que NO - el botón se moverá aleatoriamente
+            btnNo.addEventListener('mouseover', function(e) {
+                moveButtonRandomly(btnNo);
+            });
+            
+            btnNo.addEventListener('touchstart', function(e) {
+                moveButtonRandomly(btnNo);
+                e.preventDefault();
+            });
+            
+            btnNo.addEventListener('click', function(e) {
+                // Si por algún milagro logra hacer clic en "No"
+                alert("¡Oh no! Parece que presionaste 'No' por accidente. ¿Seguro? 😢");
+                moveButtonRandomly(btnNo);
+            });
+            
+            // Función para crear corazones de fondo fijos
+            function createBackgroundHearts() {
+                const heartCount = 30; // Número moderado de corazones
+                
+                for (let i = 0; i < heartCount; i++) {
+                    const heart = document.createElement('div');
+                    heart.classList.add('heart-bg');
+                    heart.innerHTML = '❤️';
+                    
+                    // Posición aleatoria pero dispersa
+                    const left = Math.random() * 100;
+                    const top = Math.random() * 100;
+                    
+                    // Tamaños variados pero moderados
+                    const size = Math.random() * 20 + 15;
+                    
+                    // Rotación aleatoria
+                    const rotation = Math.random() * 360;
+                    
+                    // Opacidad variable
+                    const opacity = 0.1 + Math.random() * 0.15;
+                    
+                    heart.style.left = `${left}%`;
+                    heart.style.top = `${top}%`;
+                    heart.style.fontSize = `${size}px`;
+                    heart.style.transform = `rotate(${rotation}deg)`;
+                    heart.style.opacity = opacity;
+                    
+                    heartsBackground.appendChild(heart);
+                }
+            }
+            
+            // Función para añadir corazones extras cuando dice que sí
+            function addExtraHearts() {
+                const extraHeartCount = 10;
+                
+                for (let i = 0; i < extraHeartCount; i++) {
+                    const heart = document.createElement('div');
+                    heart.classList.add('heart-bg');
+                    heart.innerHTML = '❤️';
+                    
+                    const left = Math.random() * 100;
+                    const top = Math.random() * 100;
+                    const size = Math.random() * 25 + 20;
+                    const rotation = Math.random() * 360;
+                    const opacity = 0.2 + Math.random() * 0.2;
+                    
+                    heart.style.left = `${left}%`;
+                    heart.style.top = `${top}%`;
+                    heart.style.fontSize = `${size}px`;
+                    heart.style.transform = `rotate(${rotation}deg)`;
+                    heart.style.opacity = opacity;
+                    heart.style.color = '#ff4d6d';
+                    heart.style.transition = 'opacity 1s';
+                    
+                    heartsBackground.appendChild(heart);
+                    
+                    // Efecto sutil de aparición
+                    setTimeout(() => {
+                        heart.style.opacity = opacity;
+                    }, 100);
+                }
+            }
+            
+            // Función para mover el botón aleatoriamente
+            function moveButtonRandomly(button) {
+                const container = document.querySelector('.container');
+                const containerRect = container.getBoundingClientRect();
+                const buttonRect = button.getBoundingClientRect();
+                
+                // Calcular límites para que el botón no se salga del contenedor
+                const maxX = containerRect.width - buttonRect.width - 20;
+                const maxY = containerRect.height - buttonRect.height - 20;
+                
+                // Generar posiciones aleatorias dentro de los límites
+                const randomX = Math.max(10, Math.floor(Math.random() * maxX));
+                const randomY = Math.max(10, Math.floor(Math.random() * maxY));
+                
+                // Aplicar la nueva posición
+                button.style.position = 'absolute';
+                button.style.left = `${randomX}px`;
+                button.style.top = `${randomY}px`;
+                
+                // Cambiar el texto de instrucciones después de algunos intentos
+                if (Math.random() > 0.7) {
+                    const messages = [
+                        "¡Es escurridizo!",
+                        "¡Sigue intentando!",
+                        "¡No te rindas!",
+                        "¡Casi lo logras!",
+                        "¡El 'Sí' está más cerca!"
+                    ];
+                    instructions.textContent = messages[Math.floor(Math.random() * messages.length)];
+                }
+            }
+        });
+    </script>
+</body>
+</html>
